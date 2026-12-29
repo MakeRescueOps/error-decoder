@@ -1,137 +1,88 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Make.com Red-Error Instant Triage Decoder (Free Tool)</title>
+<title>Make.com Red-Error Instant Decoder</title>
 <style>
-  :root {
-    --bg: #0f111a; --card: #1a1d2d; --accent: #7c3aed; --accent-hover: #6d28d9;
-    --red: #ef4444; --amber: #f59e0b; --green: #10b981; --text: #f8fafc; --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; }
-  .container { max-width: 680px; width: 100%; }
-  .badge { display: inline-block; background: rgba(124, 58, 237, 0.2); color: #c4b5fd; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
-  h1 { font-size: 28px; margin: 0 0 10px; line-height: 1.2; }
-  .red-text { color: var(--red); }
-  p.sub { color: var(--muted); font-size: 15px; margin-bottom: 24px; line-height: 1.5; }
-  .card { background: var(--card); border: 1px solid #2e334d; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
-  label { display: block; font-weight: 600; margin-bottom: 10px; font-size: 14px; color: #e2e8f0; }
-  select { width: 100%; padding: 14px; border-radius: 8px; background: #0f111a; color: white; border: 1px solid #3b4262; font-size: 15px; cursor: pointer; }
-  .result { display: none; margin-top: 20px; border-top: 1px solid #2e334d; padding-top: 20px; }
-  .pill-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-  .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
-  .pill-time { background: rgba(16, 185, 129, 0.15); color: var(--green); }
-  .pill-risk { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-  h3 { margin: 0 0 8px; font-size: 18px; color: #fff; }
-  .step { background: #131624; padding: 14px; border-radius: 8px; border-left: 3px solid var(--accent); margin: 12px 0; font-size: 14px; line-height: 1.6; }
-  .cta-box { background: linear-gradient(135deg, #1e1b4b 0%, #2e1065 100%); border: 1px solid #5b21b6; border-radius: 12px; padding: 22px; text-align: center; margin-top: 24px; }
-  .cta-box h4 { margin: 0 0 8px; font-size: 18px; color: #fff; }
-  .cta-box p { margin: 0 0 16px; font-size: 14px; color: #cbd5e1; line-height: 1.5; }
-  .btn { display: inline-block; background: var(--accent); color: white; text-decoration: none; font-weight: 700; padding: 14px 24px; border-radius: 8px; font-size: 15px; transition: 0.2s; }
-  .btn:hover { background: var(--accent-hover); }
-  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0f111a; color: #f8fafc; margin: 0; padding: 24px; display: flex; justify-content: center; }
+  .layout { max-width: 1080px; width: 100%; display: grid; grid-template-columns: 1fr 330px; gap: 24px; align-items: start; }
+  .panel { background: #1a1d2d; border: 1px solid #2e334d; border-radius: 12px; padding: 22px; }
+  .sidebar { position: sticky; top: 24px; background: linear-gradient(145deg, #1e1b4b, #2e1065); border: 1px solid #6d28d9; border-radius: 12px; padding: 22px; }
+  h1 { margin: 0 0 8px; font-size: 26px; }
+  .red { color: #ef4444; }
+  textarea, select { width: 100%; padding: 12px; background: #0f111a; color: #fff; border: 1px solid #3b4262; border-radius: 8px; font-size: 14px; margin-bottom: 14px; }
+  .out { display: none; border-top: 1px solid #2e334d; padding-top: 16px; margin-top: 8px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-right: 8px; background: rgba(16,185,129,0.15); color: #10b981; }
+  .box { background: #131624; padding: 14px; border-left: 3px solid #7c3aed; border-radius: 6px; margin: 12px 0; line-height: 1.6; font-size: 14px; }
+  .warn { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 12px; border-radius: 8px; font-size: 13px; color: #fca5a5; }
+  .buy { display: block; text-align: center; background: #7c3aed; color: #fff; text-decoration: none; font-weight: 700; padding: 14px; border-radius: 8px; margin-top: 16px; }
+  .buy:hover { background: #6d28d9; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static; } }
 </style>
 </head>
 <body>
-<div class="container">
-  <span class="badge">FREE INTERACTIVE TRIAGE TOOL • V2.6</span>
-  <h1>Make.com <span class="red-text">Red-Error</span> Instant Decoder</h1>
-  <p class="sub">Stop panicking and never hit "Retry" blindly. Select your red error symptom below for an instant, plain-English diagnosis and duplicate-safe recovery check.</p>
-
-  <div class="card">
-    <label for="errorSelect">1. What error message or status code are you seeing?</label>
-    <select id="errorSelect" onchange="decodeError()">
-      <option value="">-- Choose your red bubble symptom --</option>
-      <option value="bundle">BundleValidationError: Missing value of required parameter</option>
-      <option value="json">JSON parsing error / 400 Bad Request</option>
-      <option value="auth">401 Unauthorized / 403 Forbidden</option>
-      <option value="rate">429 Too Many Requests (Rate Limit)</option>
-      <option value="server">500 / 502 / 503 Server Error or Timeout</option>
-      <option value="off">My Scenario turned itself OFF automatically</option>
+<div class="layout">
+  <div class="panel">
+    <h1>Make.com <span class="red">Red-Error</span> Decoder</h1>
+    <p style="color:#94a3b8;font-size:14px;margin-bottom:18px;">Paste your raw error bubble below or pick a symptom for instant diagnosis.</p>
+    <textarea id="rawInput" rows="3" placeholder="Paste red error log here (e.g. BundleValidationError, 401, 429, JSON)..." oninput="scanLog()"></textarea>
+    <select id="picker" onchange="showGuide()">
+      <option value="">-- Or select symptom manually --</option>
+      <option value="missing">BundleValidationError (Missing required field)</option>
+      <option value="syntax">JSON parsing error / 400 Bad Request</option>
+      <option value="access">401 Unauthorized / 403 Forbidden</option>
+      <option value="limit">429 Too Many Requests (Rate Limit)</option>
+      <option value="outage">500 / 502 / 503 Server Error or Timeout</option>
+      <option value="stopped">Scenario turned itself OFF automatically</option>
     </select>
-
-    <div id="resultBox" class="result">
-      <div class="pill-row">
-        <span id="fixTime" class="pill pill-time"></span>
-        <span id="riskLevel" class="pill pill-risk"></span>
-      </div>
-      <h3 id="errTitle"></h3>
-      <p id="errMeaning" style="color:#cbd5e1; font-size:14px; line-height:1.5;"></p>
-      <div class="step" id="errFix"></div>
-      <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); padding:12px; border-radius:8px; font-size:13px; color:#fca5a5;">
-        <strong>Golden Safety Rule:</strong> <span id="errRule"></span>
-      </div>
+    <div id="result" class="out">
+      <div style="margin-bottom:10px;"><span id="tBadge" class="tag"></span><span id="rBadge" class="tag" style="color:#f59e0b;background:rgba(245,158,11,0.15);"></span></div>
+      <h3 id="title" style="margin:6px 0;"></h3>
+      <p id="desc" style="color:#cbd5e1;font-size:14px;"></p>
+      <div id="steps" class="box"></div>
+      <div class="warn"><strong>Safety Rule:</strong> <span id="rule"></span></div>
     </div>
   </div>
-
-  <div class="cta-box">
-    <h4>Need All 15+ Playbooks, Copy-Paste Formulas & AI Prompts?</h4>
-    <p>This free decoder covers the top 6 symptoms. Get the complete 17-page offline PDF manual (with <code>ifempty()</code>, <code>formatDate()</code>, JSON rescue formulas, and redacted ChatGPT/Claude prompts) to fix any break in minutes.</p>
-    <a href="https://ghiwan.gumroad.com/l/make-error-rescue" target="_blank" class="btn">Download Full 17-Page Rescue Guide ($12) →</a>
+  <div class="sidebar">
+    <span style="font-size:11px;font-weight:700;color:#c4b5fd;letter-spacing:0.5px;">PRO FIELD MANUAL • V2.6</span>
+    <h3 style="margin:8px 0 10px;font-size:19px;">Get All 15+ Error Playbooks & Formulas</h3>
+    <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin:0;">Unlock the complete 17-page offline PDF manual with copy-paste Make formulas, Red-to-Green case study, and 2 redacted AI diagnostic prompts.</p>
+    <a href="https://gumroad.com" target="_blank" class="buy">Download Full Rescue Guide ($12) →</a>
   </div>
-
-  <footer>Independent practitioner tool by Make Rescue Ops (@MakeRescueOps). Not affiliated with Make.com.</footer>
 </div>
-
 <script>
-const errors = {
-  bundle: {
-    time: "Fix Time: ~2 Mins", risk: "Data Loss Risk: Low",
-    title: "Bucket A (Data): Missing Required Parameter",
-    meaning: "A required field received an empty/null value because the previous module (like a form or Search step) returned no data.",
-    fix: "<strong>Quick Triage:</strong><br>1. Inspect the failed execution's <em>input bundle</em> (not a green test).<br>2. Add a Filter before this module with the condition <code>Exists</code> so incomplete leads stop safely.<br>3. Or wrap optional fields in <code>ifempty(variable; \"fallback\")</code>.",
-    rule: "Never insert fake emails or dummy phone numbers into live CRMs just to force a green checkmark."
-  },
-  json: {
-    time: "Fix Time: ~4 Mins", risk: "Data Loss Risk: Medium",
-    title: "Bucket A (Syntax): Broken JSON or Bad Request",
-    meaning: "Unescaped quotes, line breaks inside mapped text (emails/AI outputs), or wrong date formats broke the payload.",
-    fix: "<strong>Quick Triage:</strong><br>1. Stop typing raw JSON by hand in HTTP/Webhook bodies.<br>2. Add <strong>JSON > Create JSON</strong> before your request—it escapes quotes and line breaks automatically.<br>3. Check date fields against the target API format using <code>formatDate()</code>.",
-    rule: "Never paste live API keys or private customer data into public online JSON validators."
-  },
-  auth: {
-    time: "Fix Time: ~2–3 Mins", risk: "Data Loss Risk: Low",
-    title: "Bucket B (Access): Expired Credentials or Missing Permissions",
-    meaning: "401 = Your token/key expired. 403 = Your login worked, but the account lacks edit permission or the target site blocks cloud server IPs.",
-    fix: "<strong>Quick Triage:</strong><br>1. Click <strong>Edit / Reauthorize</strong> next to the module's Connection.<br>2. Confirm direct edit access on the exact file/board.<br>3. Note: <code>AccountValidationError</code> cannot be caught by error handlers—you must fix the connection.",
-    rule: "Retrying unchanged data will fail every time until the connection or permission is restored."
-  },
-  rate: {
-    time: "Fix Time: ~3 Mins", risk: "Data Loss Risk: Low",
-    title: "Bucket C (Service): API Speed Limit Exceeded",
-    meaning: "You sent too many requests in a rapid loop, or multiple scenarios share the same API key.",
-    fix: "<strong>Quick Triage:</strong><br>1. Add <strong>Tools > Sleep</strong> (2–5 seconds) right before the failing module.<br>2. Lower the <em>Limit</em> in your trigger/search module so each batch is smaller.<br>3. Use bulk or aggregator modules where supported.",
-    rule: "Make automatically pauses scheduled scenarios for 20 mins on RateLimitError if Incomplete Executions are enabled."
-  },
-  server: {
-    time: "Fix Time: ~2 Mins", risk: "Data Loss Risk: Duplicate Risk",
-    title: "Bucket C (Service): External Outage or Timeout",
-    meaning: "The external service is temporarily overloaded or took longer than Make's 40–60 second module timeout.",
-    fix: "<strong>Quick Triage:</strong><br>1. Check the external app's status page.<br>2. Attach a <strong>Break</strong> error handler (3 attempts, 5–15 mins apart) with <em>Store incomplete executions</em> turned ON.<br>3. Split long AI prompts into 2–3 chained modules.",
-    rule: "The external app may have completed the action right before Make timed out. Check your destination app BEFORE clicking Retry to avoid duplicate emails or invoices!"
-  },
-  off: {
-    time: "Fix Time: ~5 Mins", risk: "Data Loss Risk: Workflow Down",
-    title: "Emergency Sequence: Automatic Deactivation",
-    meaning: "Make switched your scenario OFF after hitting the consecutive-errors limit (default 3) or an unhandled webhook error.",
-    fix: "<strong>Quick Triage:</strong><br>1. Do NOT just toggle it back ON.<br>2. Open <strong>History</strong> and fix the root cause first.<br>3. Resolve stored runs in <strong>Incomplete Executions</strong>, then toggle <strong>Active</strong> in the top-right bar.",
-    rule: "Never delete Incomplete Executions or clear a Webhook Queue until you confirm whether the data belongs to a real customer."
-  }
+const db = {
+  missing: { t: "~2 Mins", r: "Risk: Low", h: "Data Mismatch: Missing Required Field", d: "A required field received an empty or null value from an earlier step.", s: "1. Inspect the failed run's input bundle.<br>2. Add an <b>Exists</b> filter before this module.<br>3. Or wrap optional variables in <code>ifempty(field; \"fallback\")</code>.", w: "Never insert fake customer emails into live CRMs just to pass validation." },
+  syntax: { t: "~4 Mins", r: "Risk: Medium", h: "Syntax Break: Invalid JSON or 400 Request", d: "Unescaped quotes, line breaks in mapped text, or wrong date formats broke the request.", s: "1. Avoid hand-typing raw JSON in HTTP bodies.<br>2. Use <b>JSON > Create JSON</b> to escape quotes automatically.<br>3. Format dates via <code>formatDate()</code>.", w: "Never paste live API keys or private data into public online JSON validators." },
+  access: { t: "~3 Mins", r: "Risk: Low", h: "Access Denied: 401 Token or 403 Permission", d: "401 means expired credentials; 403 means missing edit access or blocked cloud IP.", s: "1. Click <b>Edit / Reauthorize</b> on the module connection.<br>2. Confirm edit permissions on the target file or workspace.<br>3. Fix <code>AccountValidationError</code> manually (handlers cannot catch it).", w: "Retrying unchanged runs will fail repeatedly until credentials are refreshed." },
+  limit: { t: "~3 Mins", r: "Risk: Low", h: "Speed Limit: 429 Too Many Requests", d: "Too many bundles fired in a rapid loop or multiple scenarios share one API key.", s: "1. Add <b>Tools > Sleep</b> (2–5 seconds) before the limited module.<br>2. Lower the batch <b>Limit</b> in your trigger or search module.<br>3. Enable Incomplete Executions for automatic delayed reruns.", w: "Check total request volume across all active scenarios sharing the same account." },
+  outage: { t: "~2 Mins", r: "Risk: Duplicate Risk", h: "Service Outage: 500/502/503 or Timeout", d: "The external server is overloaded or exceeded Make's 40–60s module timeout.", s: "1. Check the external app's status page.<br>2. Add a <b>Break</b> error handler (3 attempts, 5–15m apart).<br>3. Split large AI prompts into smaller chained modules.", w: "Check your destination app BEFORE clicking Retry—the action may have succeeded right before timeout!" },
+  stopped: { t: "~5 Mins", r: "Risk: Workflow Down", h: "Emergency: Automatic Deactivation", d: "Make paused the scenario after 3 consecutive errors or an unhandled webhook failure.", s: "1. Open <b>History</b> and fix the root cause first.<br>2. Resolve stored runs in <b>Incomplete Executions</b>.<br>3. Toggle <b>Active</b> in the top-right bar.", w: "Never delete Incomplete Executions until you confirm whether the data belongs to a real customer." }
 };
-
-function decodeError() {
-  const val = document.getElementById("errorSelect").value;
-  const box = document.getElementById("resultBox");
-  if (!val) { box.style.display = "none"; return; }
-  const data = errors[val];
-  document.getElementById("fixTime").innerText = data.time;
-  document.getElementById("riskLevel").innerText = data.risk;
-  document.getElementById("errTitle").innerText = data.title;
-  document.getElementById("errMeaning").innerText = data.meaning;
-  document.getElementById("errFix").innerHTML = data.fix;
-  document.getElementById("errRule").innerText = data.rule;
+function scanLog() {
+  const txt = document.getElementById("rawInput").value.toLowerCase();
+  const sel = document.getElementById("picker");
+  if (txt.includes("bundlevalidation") || txt.includes("missing")) sel.value = "missing";
+  else if (txt.includes("json") || txt.includes("400")) sel.value = "syntax";
+  else if (txt.includes("401") || txt.includes("403") || txt.includes("unauthorized")) sel.value = "access";
+  else if (txt.includes("429") || txt.includes("rate")) sel.value = "limit";
+  else if (txt.includes("500") || txt.includes("502") || txt.includes("timeout")) sel.value = "outage";
+  else if (txt.includes("deactivated") || txt.includes("off")) sel.value = "stopped";
+  showGuide();
+}
+function showGuide() {
+  const k = document.getElementById("picker").value;
+  const box = document.getElementById("result");
+  if (!k) { box.style.display = "none"; return; }
+  const item = db[k];
+  document.getElementById("tBadge").innerText = item.t;
+  document.getElementById("rBadge").innerText = item.r;
+  document.getElementById("title").innerText = item.h;
+  document.getElementById("desc").innerText = item.d;
+  document.getElementById("steps").innerHTML = item.s;
+  document.getElementById("rule").innerText = item.w;
   box.style.display = "block";
 }
 </script>
